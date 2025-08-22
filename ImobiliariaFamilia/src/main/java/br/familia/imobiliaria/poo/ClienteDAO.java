@@ -20,8 +20,8 @@ public class ClienteDAO extends BaseDAO{
 
     public void inserir(Cliente p){
         String sql = "INSERT INTO pessoa(nome,cpf) VALUES(?,?);";
-        try(var con = con();
-            var pre = con().prepareStatement(sql)){
+        try(Connection con = con();
+            PreparedStatement pre = con.prepareStatement(sql)){
             pre.setString(1, p.getNome());
             pre.setString(2, p.getCpf());
             pre.execute();

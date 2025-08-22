@@ -16,6 +16,9 @@ public class App
         Cliente p1 = new Cliente();
         p1.setNome("João");
         p1.setCpf("1234");
+        p1.setTelefone("1234");
+        p1.setEmail("1234");
+
         pessoaDAO.inserir(p1);
     }
 }

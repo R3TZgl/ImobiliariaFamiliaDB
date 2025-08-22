@@ -4,6 +4,8 @@ public class Cliente {
     private long id;
     private String nome;
     private String cpf;
+    private String email;
+    private String telefone;
 
     public String getCpf() {
         return cpf;
@@ -27,5 +29,21 @@ public class Cliente {
 
     public void setId(long id) {
         this.id = id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getTelefone() {
+        return telefone;
+    }
+
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
     }
 }
