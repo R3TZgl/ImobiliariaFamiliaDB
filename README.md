@@ -1,77 +1,74 @@
--- Criação do banco de dados
-CREATE DATABASE IF NOT EXISTS gestao_imobiliaria;
-USE gestao_imobiliaria;
+<pre> ```sql
+CREATE DATABASE imobiliaria CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
--- Tabela: cliente
-CREATE TABLE cliente (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    cpf VARCHAR(14) NOT NULL UNIQUE,
-    telefone VARCHAR(20),
-    email VARCHAR(100),
-    endereco VARCHAR(255)
+CREATE TABLE clientes (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nome          VARCHAR(120)        NOT NULL,
+  email         VARCHAR(150) UNIQUE NULL,
+  telefone      VARCHAR(25)         NULL,
+  cpf           VARCHAR(14) UNIQUE  NULL
 );
 
--- Tabela: imovel
-CREATE TABLE imovel (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    endereco VARCHAR(255) NOT NULL,
-    tipo VARCHAR(50) NOT NULL, 
-    quartos INT,
-    banheiros INT,
-    disponivel BOOLEAN DEFAULT 1
+CREATE TABLE imoveis (
+  id                         BIGINT PRIMARY KEY AUTO_INCREMENT,
+  tipo                       ENUM('CASA','APARTAMENTO','SALA','LOJA','TERRENO','GALPAO') NOT NULL,
+  endereco                   VARCHAR(200) NOT NULL,
+  cidade                     VARCHAR(80)  NOT NULL,
+  estado                     CHAR(2)      NOT NULL,
+  cep                        VARCHAR(9)   NULL,
+  quartos                    TINYINT      NULL,
+  banheiros                  TINYINT      NULL,
+  mobiliado                  BOOLEAN        NOT NULL DEFAULT FALSE,
+  valor_aluguel_sugerido     DECIMAL(12,2) NULL,
+  status                     ENUM('DISPONIVEL','ALUGADO','INATIVO') NOT NULL DEFAULT 'DISPONIVEL',
+  INDEX idx_imoveis_status (status),
+  INDEX idx_imoveis_cidade_estado (cidade, estado)
 );
 
--- Tabela: contrato
-CREATE TABLE contrato (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_imovel INT NOT NULL,
-    id_cliente INT NOT NULL,
-    valor_aluguel DECIMAL(10,2) NOT NULL,
-    data_inicio DATE NOT NULL,
-    data_fim DATE NOT NULL,
-    ativo BOOLEAN DEFAULT 1
-    
-    CONSTRAINT fk_contrato_imovel FOREIGN KEY (id_imovel)
-        REFERENCES imovel(id) ON DELETE CASCADE
+CREATE TABLE contratos (
+  id               BIGINT PRIMARY KEY AUTO_INCREMENT,
+  imovel_id        BIGINT     NOT NULL,
+  cliente_id       BIGINT     NOT NULL,
+  valor_mensal     DECIMAL(12,2) NOT NULL,
+  data_inicio      DATE       NOT NULL,
+  data_fim         DATE       NOT NULL,
+  dia_vencimento   TINYINT    NOT NULL CHECK (dia_vencimento BETWEEN 1 AND 28),
+  status           ENUM('ATIVO','ENCERRADO','RESCINDIDO','PENDENTE') NOT NULL DEFAULT 'PENDENTE',
+  CONSTRAINT fk_contrato_imovel  FOREIGN KEY (imovel_id)  REFERENCES imoveis(id),
+  CONSTRAINT fk_contrato_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id),
+  INDEX idx_contratos_status (status),
+  INDEX idx_contratos_datas (data_inicio, data_fim),
+  INDEX idx_contratos_expira (data_fim)
 );
 
-INSERT INTO cliente (nome, cpf, telefone, email, endereco) VALUES
-('Ana Beatriz Costa', '123.456.789-00', '11988887777', 'ana.costa@email.com', 'Rua das Flores, 123 - São Paulo'),
-('Carlos Henrique Silva', '234.567.890-11', '21999998888', 'carlos.silva@email.com', 'Av. Brasil, 456 - Rio de Janeiro'),
-('Juliana Souza', '345.678.901-22', '31977776666', 'juliana.souza@email.com', 'Rua Minas Gerais, 789 - Belo Horizonte'),
-('Fernando Oliveira', '456.789.012-33', '41966665555', 'fernando.oliveira@email.com', 'Rua Paraná, 101 - Curitiba'),
-('Camila Ribeiro', '567.890.123-44', '51955554444', 'camila.ribeiro@email.com', 'Av. Ipiranga, 202 - Porto Alegre'),
-('Lucas Martins', '678.901.234-55', '61944443333', 'lucas.martins@email.com', 'Rua Goiás, 303 - Brasília'),
-('Paula Fernandes', '789.012.345-66', '11933332222', 'paula.fernandes@email.com', 'Rua do Sol, 404 - São Paulo'),
-('Rafael Lima', '890.123.456-77', '21922221111', 'rafael.lima@email.com', 'Rua Atlântica, 505 - Rio de Janeiro'),
-('Larissa Mendes', '901.234.567-88', '31911110000', 'larissa.mendes@email.com', 'Av. Afonso Pena, 606 - Belo Horizonte'),
-('Bruno Rocha', '012.345.678-99', '41900009999', 'bruno.rocha@email.com', 'Rua XV de Novembro, 707 - Curitiba');
+-- CLIENTES
+INSERT INTO clientes (nome, email, telefone, cpf) VALUES
+('João Silva',    'joao.silva@email.com',    '11988887777', '123.456.789-01'),
+('Maria Oliveira','maria.oliveira@email.com','21977776666', '987.654.321-00'),
+('Carlos Souza',  'carlos.souza@email.com',  '31966665555', '456.789.123-99'),
+('Ana Pereira',   'ana.pereira@email.com',   '41955554444', '321.654.987-11');
 
-INSERT INTO imovel (endereco, tipo, quartos, banheiros, descricao, disponivel) VALUES
-('Rua das Palmeiras, 100 - São Paulo', 'Apartamento', 2, 1, 'Apartamento bem localizado, próximo ao metrô.', TRUE),
-('Av. Copacabana, 200 - Rio de Janeiro', 'Apartamento', 3, 2, 'Vista para o mar, reformado recentemente.', TRUE),
-('Rua da Bahia, 300 - Belo Horizonte', 'Casa', 4, 3, 'Casa ampla com quintal e garagem.', TRUE),
-('Rua São José, 400 - Curitiba', 'Casa', 2, 1, 'Casa térrea com jardim frontal.', TRUE),
-('Av. Farrapos, 500 - Porto Alegre', 'Apartamento', 1, 1, 'Apartamento compacto ideal para solteiros.', TRUE),
-('Rua Brasília, 600 - Brasília', 'Casa', 3, 2, 'Casa moderna em bairro residencial.', TRUE),
-('Rua das Laranjeiras, 700 - São Paulo', 'Apartamento', 2, 2, 'Apartamento em condomínio fechado.', TRUE),
-('Av. Atlântica, 800 - Rio de Janeiro', 'Cobertura', 4, 4, 'Cobertura de luxo com piscina.', TRUE),
-('Rua dos Andradas, 900 - Porto Alegre', 'Apartamento', 1, 1, 'Ideal para estudantes, perto da universidade.', TRUE),
-('Rua Amazonas, 1000 - Belo Horizonte', 'Casa', 3, 2, 'Casa de esquina com grande potencial.', TRUE);
+-- IMÓVEIS
+INSERT INTO imoveis (tipo, endereco, cidade, estado, cep, quartos, banheiros, mobiliado, valor_aluguel_sugerido, status) VALUES
+('APARTAMENTO','Rua das Flores, 123','São Paulo','SP','01001-000',2,1,TRUE, 2500.00,'DISPONIVEL'),
+('CASA','Av. Paulista, 1000','São Paulo','SP','01310-100',3,2,FALSE, 4500.00,'DISPONIVEL'),
+('SALA','Rua XV de Novembro, 200','Curitiba','PR','80020-310',NULL,1,FALSE, 1800.00,'DISPONIVEL'),
+('LOJA','Rua Sete de Setembro, 321','Rio de Janeiro','RJ','20050-002',NULL,1,FALSE, 5000.00,'DISPONIVEL'),
+('TERRENO','Rodovia BR-101, km 200','Florianópolis','SC','88000-000',NULL,NULL,FALSE, 3500.00,'DISPONIVEL'),
+('GALPAO','Rua Industrial, 50','Belo Horizonte','MG','31000-000',NULL,2,FALSE, 7000.00,'DISPONIVEL'),
+('CASA','Rua das Palmeiras, 45','Campinas','SP','13010-200',4,3,TRUE, 3200.00,'DISPONIVEL'),
+('APARTAMENTO','Av. Atlântica, 500','Rio de Janeiro','RJ','22010-000',2,2,FALSE, 4000.00,'DISPONIVEL');
 
-INSERT INTO contrato (id_imovel, id_cliente, valor_aluguel, data_inicio, data_fim) VALUES
-(1, 1, 1800.00, '2025-01-10', '2026-01-09'),
-(2, 2, 2500.00, '2025-03-01', '2026-02-28'),
-(3, 3, 3000.00, '2025-02-15', '2026-02-14'),
-(4, 4, 1500.00, '2025-04-01', '2026-03-31'),
-(5, 5, 1200.00, '2025-05-20', '2026-05-19'),
-(6, 6, 2200.00, '2025-06-01', '2026-05-31'),
-(7, 7, 2000.00, '2025-07-10', '2026-07-09'),
-(8, 8, 4500.00, '2025-08-01', '2026-07-31'),
-(9, 9, 1300.00, '2025-08-15', '2026-08-14'),
-(10, 10, 2800.00, '2025-08-20', '2026-08-19');
-    
-    CONSTRAINT fk_contrato_cliente FOREIGN KEY (id_cliente),
-        REFERENCES cliente(id) ON DELETE CASCADE
-);
+-- CONTRATOS
+INSERT INTO contratos (imovel_id, cliente_id, valor_mensal, data_inicio, data_fim, dia_vencimento, status) VALUES
+(1, 1, 2500.00, '2024-01-01', '2024-12-31', 5, 'ATIVO'),
+(2, 1, 4500.00, '2024-02-01', '2025-01-31', 10, 'ATIVO'),
+(3, 1, 1800.00, '2024-03-01', '2024-09-30', 15, 'ENCERRADO');
+INSERT INTO contratos (imovel_id, cliente_id, valor_mensal, data_inicio, data_fim, dia_vencimento, status) VALUES
+(4, 2, 5000.00, '2024-04-01', '2025-03-31', 8, 'ATIVO'),
+(5, 2, 3500.00, '2024-05-01', '2025-04-30', 12, 'PENDENTE');
+INSERT INTO contratos (imovel_id, cliente_id, valor_mensal, data_inicio, data_fim, dia_vencimento, status) VALUES
+(6, 3, 7000.00, '2024-06-01', '2025-05-31', 20, 'ATIVO'),
+(7, 3, 3200.00, '2024-07-01', '2025-06-30', 25, 'ATIVO');
+INSERT INTO contratos (imovel_id, cliente_id, valor_mensal, data_inicio, data_fim, dia_vencimento, status) VALUES
+(8, 4, 4000.00, '2024-08-01', '2025-07-31', 18, 'ATIVO');
